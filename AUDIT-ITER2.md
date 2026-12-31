@@ -30,7 +30,7 @@
 Ядро nomad ушло на «шаг 25» (futex, MSI-X, IRQ affinity:
 `SYS_FUTEX_WAIT/WAKE`=55/56, `SYS_MSI_ALLOC/FREE`=57/58,
 `SYS_IRQ_AFFINITY`=59, коды 819 и 917–919), а вендоренное зеркало
-(`libnomad/src/{abi,sleep,dma}.rs`, вырезка 02:20 против ядра 03:19)
+(`lib/libnomad/src/{abi,sleep,dma}.rs`, вырезка 02:20 против ядра 03:19)
 этих символов не содержало. Нарушение дисциплины зеркал («правка у
 ядра копируется сюда дословно»). Итог: срез ядра и юзерспейса
 расходятся — все, кто звал бы `msi_alloc`/`futex_wait`, получили бы
@@ -46,7 +46,7 @@ boot.rs: сид-капы модуля 0):
 * **№3 (MSI-X) — ЗАКРЫТ ядром**: комментарий
   «nomad exposes no MSI-X vectors» в drv-serial/shim.rs стал
   неправдой; бриф drv-net «HONEST STUBS» устарел ДО исполнения.
-* **№7 (LQ/futex) — ЗАКРЫТ ядром**: доки abi/futex «nomad gap» —
+* **№7 (LQ/futex) — ЗАКРЫТ ядром**: доки include/abi/futex «nomad gap» —
   устарели.
 * №1 (SYS_LOG), №2 (геометрия фрейма), №4 (IRQ→sleep-handle),
   №5 (пул модуля 0), №6 (транш модуля 0), №8 (boot-bundle) —

@@ -1,7 +1,7 @@
 # FS-UPGRADES — потенциальные улучшения файловой системы
 
-Дата: 2026-12-07 · объём: `srv-fs` (VFS-ядро + FS_ABI v4), `abi/fs`, `fs/hlfs`
-(M0+M2), `fs/gio-device` + `srv-disk`, клиентская половина `libposix` —
+Дата: 2026-12-07 · объём: `srv-fs` (VFS-ядро + FS_ABI v4), `include/abi/fs`, `lib/hlfs`
+(M0+M2), `lib/gio-device` + `srv-disk`, клиентская половина `libposix` —
 предложения по клиенту только там, где они меняют провод. POSIX-совместимость
 **не критерий**: ни одно предложение не обязано тащить POSIX-семантику; наоборот,
 освобождение от неё — источник половины выигрышей. Источник фактов — код
@@ -20,14 +20,14 @@
 
 | Слой | Файлы | Умеет | Честно отсутствует |
 | --- | --- | --- | --- |
-| ABI v4 | `abi/fs/src/lib.rs` | 12 v2-опкодов + OPENAT 150 … XREMOVE 174; `Stat{kind, version, ident[32], size, mtime_ms, name}` (:556); READ_WINDOW (reply caps[0]); BATCH (регистр-плоскость, completion по NOTIFY); readdir cookie (`FS_READDIR_END = u64::MAX` :651) | OID на проводе; события; версии; границы транзакции в BATCH |
-| VFS-ядро | `servers/fs/src/server.rs` | per-brand сессии (brand = капа), fid-таблицы с (node, generation)-дисциплиной, монтирование «instead»-семантикой, транспорт-фри | очередь событий; пул страниц не освобождается (ЗВ-7); однопоточно по конструкции |
-| Диспетчер | `servers/fs/src/serve.rs` | один запрос → один ответ; фрейм-сантехника; шагание BATCH | push-доставка (только pull-ответы) |
-| Backend-шов | `servers/fs/src/backend.rs` | `FsBackend` (NodeId непрозрачен, unlink-контракт remove/release/node_gen/validate) | трейт синхронный (ЗВ-1) |
+| ABI v4 | `include/abi/fs/src/lib.rs` | 12 v2-опкодов + OPENAT 150 … XREMOVE 174; `Stat{kind, version, ident[32], size, mtime_ms, name}` (:556); READ_WINDOW (reply caps[0]); BATCH (регистр-плоскость, completion по NOTIFY); readdir cookie (`FS_READDIR_END = u64::MAX` :651) | OID на проводе; события; версии; границы транзакции в BATCH |
+| VFS-ядро | `libexec/servers/fs/src/server.rs` | per-brand сессии (brand = капа), fid-таблицы с (node, generation)-дисциплиной, монтирование «instead»-семантикой, транспорт-фри | очередь событий; пул страниц не освобождается (ЗВ-7); однопоточно по конструкции |
+| Диспетчер | `libexec/servers/fs/src/serve.rs` | один запрос → один ответ; фрейм-сантехника; шагание BATCH | push-доставка (только pull-ответы) |
+| Backend-шов | `libexec/servers/fs/src/backend.rs` | `FsBackend` (NodeId непрозрачен, unlink-контракт remove/release/node_gen/validate) | трейт синхронный (ЗВ-1) |
 | RAM/Const | `ramfs.rs`, `constfs.rs` | полный v4-ряд; ConstFs — zero-copy окна модулей лоадера | — |
 | HLFS-бэкенд | `hlfs_backend.rs` | NodeId=OID (бессмертный), read/write/rename/COW, FSYNC→`Volume::commit`, group_commit | truncate (дефолтный отказ, ЗВ-6); readdir сортирует по имени на каждый вызов |
-| HLFS ядро | `fs/hlfs` (M0+M2) | WAL (HLJ1/HLJD/HLJC), AG-аллокатор, create/write/remove/rename/mkdir с COW, fsck L0/L2, CrashDevice | версии `;N` (M3), HLC1 TLV/datalink (M4), fetch (M5), readahead/NCQ (M6), scrub/fsck L3/dup-meta (M7) |
-| Клиент | `libposix/src/real.rs` | сессии, scratch-фреймы, окна | запись ≤ PAGE (:166), копии на каждом READ/WRITE |
+| HLFS ядро | `lib/hlfs` (M0+M2) | WAL (HLJ1/HLJD/HLJC), AG-аллокатор, create/write/remove/rename/mkdir с COW, fsck L0/L2, CrashDevice | версии `;N` (M3), HLC1 TLV/datalink (M4), fetch (M5), readahead/NCQ (M6), scrub/fsck L3/dup-meta (M7) |
+| Клиент | `lib/libposix/src/real.rs` | сессии, scratch-фреймы, окна | запись ≤ PAGE (:166), копии на каждом READ/WRITE |
 | Стенд | GAPS §4.3 | ramfs-мир, virtio-blk smoke | постоянный корень с диска, mount/umount на таргете, FAT, шелл |
 
 ## 2. P1 — Событийная плоскость WATCH (ЗВ-3): pull-модель
@@ -82,7 +82,7 @@ watch-fid по образцу DUP; `FS_OP_EVENTS(watch, cursor)` вычитыв�
 
 **Сегодня.** Стабильные OID есть в HLFS (ФТ-8, §4.3 спеки: не переиспользуются),
 но на проводе их нет: `Stat` несёт `ident[32]` и `version` (gen), а клиентский
-`ino` — первые 8 байт ident (`libposix/src/vfs.rs:35`). Между сессиями и
+`ino` — первые 8 байт ident (`lib/libposix/src/vfs.rs:35`). Между сессиями и
 после rename стабильной идентичности клиент не имеет (fid — локальная ручка).
 
 **Предложение.** `Stat` расширяется полем `oid: u64` (аддитивно, в хвост записи;
@@ -289,13 +289,13 @@ serve — диалоги над FakeKernel (watch каталога → втор�
 Всё из §14 приземлено и зелёное, аддитивно к ABI (FS_VERSION 4 → 5, опкоды
 176/178 в правиле чётного слова; резерв 13..=149 не тронут):
 
-- **ABI** (`abi/fs/src/lib.rs`): `FS_OP_WATCH = 176`, `FS_OP_EVENTS = 178`,
+- **ABI** (`include/abi/fs/src/lib.rs`): `FS_OP_WATCH = 176`, `FS_OP_EVENTS = 178`,
   ряд `FS_EVT_*` (WRITE 1 … GONE 7, OVERFLOW 0), маски `FS_EVT_MASK_*`
   (ALL = 0x3F), `FS_EVT_QUEUE_CAP = 64`, кодек `EventRecord` (голова 12 Б:
   kind:u16, name_len:u16, seq:u64; имя — без хвостового NUL, RENAME несёт
   `старое NUL новое`). `validate()`: неизвестный бит маски — `FS_E_BAD_PATH`
   (fail-closed, правило walk-плоскости); EVENTS без фрейма — `FS_E_BOUNDS`.
-- **Ядро** (`servers/fs/src/server.rs`): реестр `watches: BTreeMap<(brand,
+- **Ядро** (`libexec/servers/fs/src/server.rs`): реестр `watches: BTreeMap<(brand,
   handle), Watch>` — ручка из общего счётчика сессии (CLOSE однозначен);
   `Watch` несёт (backend, node, generation, mask) + кольцо `VecDeque` на 64
   записи с монотонным `next_seq` от 1; `deliver_event` с поколенческим
@@ -309,7 +309,7 @@ serve — диалоги над FakeKernel (watch каталога → втор�
   затёртому), write/truncate/setattr/set_times/xattr_set/xattr_remove
   (WRITE/TRUNCATE/ATTR узлу). Смерть/перерегистрация сессии выметает её
   подписки.
-- **Диспетчер** (`servers/fs/src/serve.rs`): два плеча match + `op_events`
+- **Диспетчер** (`libexec/servers/fs/src/serve.rs`): два плеча match + `op_events`
   (жадная упаковка в reply-фрейм по дисциплине READDIR: `result0` — байты,
   `result1` — следующий курсор; фрейм, не вмещающий одну запись, —
   `FS_E_BOUNDS`, не тихий обрез).

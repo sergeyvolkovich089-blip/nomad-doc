@@ -143,10 +143,10 @@ lowest-free от 0, `is_console_fd`, без жёстких проверок `fd<
 
 | файл | что |
 |---|---|
-| `libposix/src/task.rs` | `FdRow{plane,cursor}`, wire-слова `PLANE_*`, маркер `map` (encode/parse, обратная совместимость), `BirthBlob.map`, чистый `compile_fd_map`, доки, тесты |
-| `libposix/src/table.rs` | `detach`, `alias`, тесты |
-| `libposix/src/api.rs` | `child_aliases`, `inherit_view`, `open_detached`, `build_child_map` (FS_OP_DUP + remap + rollback), `launch_child`/`close_child_handles`, spawn/posix_spawn/fork/execve/waitpid перепривязаны, `adopt_birth_blob` по plane-словам, `plane_word` |
-| `libposix/src/lib.rs` | ре-экспорт `FdRow`, `PLANE_*` |
-| `abi/permabi/src/lib.rs` | пин `PM_VERSION` 4→5 + пины `PM_PID_FIRST`/`PM_PID_MAX` |
-| `vendor/dlmalloc/src/{lib,dummy}.rs` | cfg(test)-хост-бэкинг System (dummy на цели не тронут) |
+| `lib/libposix/src/task.rs` | `FdRow{plane,cursor}`, wire-слова `PLANE_*`, маркер `map` (encode/parse, обратная совместимость), `BirthBlob.map`, чистый `compile_fd_map`, доки, тесты |
+| `lib/libposix/src/table.rs` | `detach`, `alias`, тесты |
+| `lib/libposix/src/api.rs` | `child_aliases`, `inherit_view`, `open_detached`, `build_child_map` (FS_OP_DUP + remap + rollback), `launch_child`/`close_child_handles`, spawn/posix_spawn/fork/execve/waitpid перепривязаны, `adopt_birth_blob` по plane-словам, `plane_word` |
+| `lib/libposix/src/lib.rs` | ре-экспорт `FdRow`, `PLANE_*` |
+| `include/abi/permabi/src/lib.rs` | пин `PM_VERSION` 4→5 + пины `PM_PID_FIRST`/`PM_PID_MAX` |
+| `contrib/dlmalloc/src/{lib,dummy}.rs` | cfg(test)-хост-бэкинг System (dummy на цели не тронут) |
 | `libposix/tests/posix_{process,fork,signal}_battery.rs` | обновлены под новую модель + новые тесты (компиляция, усыновление, reap-close, rollback) |

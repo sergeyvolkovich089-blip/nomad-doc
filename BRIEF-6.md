@@ -11,23 +11,23 @@ FS-цепочка — раунд целой машины)». Заказ поль
 
 Опора: 926 хост-тестов / 0 провалов; 10 boot-бинарей; build-bundle +
 stand-facts + qemu-smoke (REPORT-ITER5). Эталон проводки — **srv-serial**
-(`drivers/serial/src/main.rs`): драйвер уже портирован на траншейную
+(`libexec/drivers/serial/src/main.rs`): драйвер уже портирован на траншейную
 дисциплину — ROLE_MMIO[0] = весь ECAM-спан, срез функции вычисляется
 драйвером (`EcamWindow::function_offset`), BAR-фреймы по span-покрытию.
 devabi v1 заморожен (CLAIM_CLASS=6, классы, бренды «devs»/«drvs») — ноль
 правок. Хост-библиотеки drv-net (adapter/dispatch/msix, 26 тестов) —
 композиция не меняет ни строчки их логики.
 
-**Владение (тронуть можно только это):** `drivers/net/src/main.rs`
-(композиционный корень — Kit-порт), `drivers/net/src/dispatch.rs` (только
-параметр `run`/`NetHandler` — замена Kit на Authority), `libdrv/src/serve.rs`
+**Владение (тронуть можно только это):** `libexec/drivers/net/src/main.rs`
+(композиционный корень — Kit-порт), `libexec/drivers/net/src/dispatch.rs` (только
+параметр `run`/`NetHandler` — замена Kit на Authority), `lib/libdrv/src/serve.rs`
 (один новый pub: `spawn_demux_lines`; `spawn_demux` делегирует), 
-`servers/dev/src/standreg.rs` + `servers/dev/src/bin/devreg.rs` (новые),
-`servers/dev/Cargo.toml` (новый bin), `servers/init/src/main.rs` + `facts.rs`
+`libexec/servers/dev/src/standreg.rs` + `libexec/servers/dev/src/bin/devreg.rs` (новые),
+`libexec/servers/dev/Cargo.toml` (новый bin), `libexec/servers/init/src/main.rs` + `facts.rs`
 (гранты DrvNet/Devreg/SrvNet, BOOT_SET), `tools/build-bundle`,
 `tools/stand-facts/devreg.txt` (новый), `tools/qemu-smoke.sh` (слова статусов).
 Запрещено: libnomad (ни строчки), devabi (заморожен), authrabi/authcore,
-netsockabi v1-слова, `libdrv/src/kit.rs` (остаётся drv-ahci — его раунд
+netsockabi v1-слова, `lib/libdrv/src/kit.rs` (остаётся drv-ahci — его раунд
 отдельный), существующие сигнатуры libnomad.
 
 ## 1. Две правды сверки (принять, не «поправить обратно»)
@@ -49,7 +49,7 @@ netsockabi v1-слова, `libdrv/src/kit.rs` (остаётся drv-ahci — е�
 
 ## 2. Фаза A — Kit-порт drv-net (траншейная дисциплина)
 
-* `drivers/net/src/main.rs`: `Kit::discover_page` умирает; парсинг транша
+* `libexec/drivers/net/src/main.rs`: `Kit::discover_page` умирает; парсинг транша
   напрямую (как srv-serial): ROLE_MMIO в порядке лоадера — [0] весь ECAM-спан
   (badge = phys, aux = страницы), [1..] BAR-фреймы NIC; ROLE_IRQ = линия GSI;
   ROLE_POOL/DOORBELL/SELF_AS как раньше. BDF — константа стенда (NIC_BDF
@@ -73,7 +73,7 @@ netsockabi v1-слова, `libdrv/src/kit.rs` (остаётся drv-ahci — е�
 
 ## 3. Фаза B — Dev-реестр (клейм-плоскость стенда)
 
-* `servers/dev/src/standreg.rs` (host, alloc-free): таблица строк
+* `libexec/servers/dev/src/standreg.rs` (host, alloc-free): таблица строк
   `{device_id, class, door}` (фикс-массив), `serve(req, badge)` —
   CLAIM по id, CLAIM_CLASS по роли (join-половина: дверь поднятого драйвера
   в `Reply::claimed`); LOAD/RELEASE/EVENTS/ENUM → `DEV_E_REFUSED` (холодные

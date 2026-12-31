@@ -10,7 +10,7 @@
 
 ## 1. По тронутым крейтам
 
-### `abi/krbabi` (новый, 17 тестов)
+### `include/abi/krbabi` (новый, 17 тестов)
 
 | файл | что |
 |---|---|
@@ -30,7 +30,7 @@
 универсальные теги держат standalone-кодирование тела идентичным
 внутриобёрточному, обе стороны суммируют один поток.
 
-### `servers/auth` (54 теста, было 45)
+### `libexec/servers/auth` (54 теста, было 45)
 
 | файл | что | тесты |
 |---|---|---|
@@ -49,20 +49,20 @@
 replay-отказ AP-REQ, тайм-аут → Refused (две композиции: fail-closed /
 degrade), SSO-вход по AP-REQ в кред-фрейме, вторая учётка.
 
-### `servers/net` (13 тестов, было 11)
+### `libexec/servers/net` (13 тестов, было 11)
 
-`abi/netsockabi`: **только v2-слова в конце таблиц** (frozen-ABI):
+`include/abi/netsockabi`: **только v2-слова в конце таблиц** (frozen-ABI):
 `NS_OP_LISTEN=6`, `NS_OP_SEND_TO=7`, `VERSION → 2`; шейперы
 `listen(tag,port)` / `send_to(tag,handle,len,src)` — длина+origin
 упакованы в одно слово аргумента (16 бит длина ≤1472, 48 бит
 `src_ip|src_port<<32`); helpers `send_to_word/len/src`.
-`servers/net/src/sockets.rs`: серверное крыло — `listen` (bind без
+`libexec/servers/net/src/sockets.rs`: серверное крыло — `listen` (bind без
 dst), `send_to` (aim по origin из RECV-ответа), `Entry.dst → Option`,
 SEND требует aimed-лейну, SEND_TO — listen-лейну, смешение = E_BAD_ARGS;
 handler-руки LISTEN/SEND_TO; тесты поверх **реального smoltcp Loopback**:
 listen-лейна отвечает двум origin'ам (RECV несёт origin, SEND_TO целиком).
 
-### `servers/init` (17 тестов, было 15)
+### `libexec/servers/init` (17 тестов, было 15)
 
 `facts.rs`: `BootRole` вырос (Timer/Serial/DrvNet/SrvNet/SrvAuth/
 Authrem/Kdcref/SmokeAuth); `BootEntry.facts: Option<&[u8]>`; BOOT_SET

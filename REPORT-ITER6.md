@@ -31,7 +31,7 @@
 
 ## 1. Фаза A — Kit-порт drv-net (траншейная дисциплина)
 
-### `drivers/net/src/main.rs` (композиционный корень, перешит)
+### `libexec/drivers/net/src/main.rs` (композиционный корень, перешит)
 
 | шаг | что |
 |---|---|
@@ -46,7 +46,7 @@
 2 — спан конфига короток для функции; 3 — проб отказал; 4 — эффект
 ядра отказал (пул/мап/регистрация устройства).
 
-### `drivers/net/src/dispatch.rs` (только параметр run)
+### `libexec/drivers/net/src/dispatch.rs` (только параметр run)
 
 `pub struct Authority { service_ep, as_cap, irqs: Vec<IrqLine> }`
 (транш-производное слово вместо Kit) + `IrqLine { cap, line }`;
@@ -54,18 +54,18 @@
 в Authority; строки демукса собираются тут же. 26 хост-тестов drv-net
 не тронуты (Volume/adapter/msix — ноль правок).
 
-### `libdrv/src/serve.rs` (одно добавление)
+### `lib/libdrv/src/serve.rs` (одно добавление)
 
 `pub fn spawn_demux_lines(as_cap, service_ep, lines) -> bool` —
 транш-парсенный близнец `spawn_demux` (те же строки+claims, то же
 разваливание в полл-деградацию); `spawn_demux(kit, extra)` делегирует
 ему. **libnomad не тронут ни строчки** (добавление живёт в libdrv).
-`libdrv/src/kit.rs` не тронут (остаётся drv-ahci — его дисциплина
+`lib/libdrv/src/kit.rs` не тронут (остаётся drv-ahci — его дисциплина
 отдельным раундом).
 
 ## 2. Фаза B — Dev-реестр клейма NIC
 
-### `servers/dev/src/standreg.rs` (новый host-модуль, 11 тестов)
+### `libexec/servers/dev/src/standreg.rs` (новый host-модуль, 11 тестов)
 
 Таблица `{device_id, class, door}` фикс-массив (ROWS_MAX=4) +
 `serve(req, badge)`:
@@ -88,7 +88,7 @@
 переполнением, пин словаря (devs/drvs/NET/ecam_id(0,3,0)=0x18),
 три факта-ридера (плотное чтение, id-без-класса, переполнение).
 
-### `servers/dev/src/bin/devreg.rs` (новый тонкий бинарь, authrem-форма)
+### `libexec/servers/dev/src/bin/devreg.rs` (новый тонкий бинарь, authrem-форма)
 
 Транш: ROLE_CONFIG факты (`facts-devreg.bin`) → строки; ROLE_SERVICE
 с badge `DRIVER_EP_BRAND` («drvs») и aux = ecam_id — двери поднятых
@@ -98,7 +98,7 @@
 копией ответного поезда (дом-конвенция §0.2). Bump-куча 64 КиB (authrem
 дисциплина). Таблица выходов в доке бинаря.
 
-### `servers/init` (гранты — глубокая проводка)
+### `libexec/servers/init` (гранты — глубокая проводка)
 
 - **DrvNet**: гранты += весь ECAM-спан (`ROLE_MMIO` badge=phys,
   aux=pages) — [0] спан, [1..] BAR + IRQ; бюджет 6: 5 занято.

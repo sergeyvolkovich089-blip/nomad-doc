@@ -74,8 +74,8 @@ Real adapters and the composition roots change.** Concretely:
        }
    }
    ```
-   See the reference port: `servers/disk/src/shim.rs` (server side) and
-   `fs/gio-device/src/real.rs` (client side).
+   See the reference port: `libexec/servers/disk/src/shim.rs` (server side) and
+   `lib/gio-device/src/real.rs` (client side).
 4. **Composition roots** (`main.rs` with the `boot` feature): birthright
    discovery by cap_enum → parse the boot tranche from `arg0`:
    ```rust
@@ -85,7 +85,7 @@ Real adapters and the composition roots change.** Concretely:
    let doorbell= tranche.first(ROLE_DOORBELL);
    ```
 5. **IRQ**: instead of endpoint-stolen IRQ wakes, spawn the demux worker
-   (the loader supports it; see `libnomad/src/loader.rs` docs) that
+   (the loader supports it; see `lib/libnomad/src/loader.rs` docs) that
    `SLEEP_WAIT`s and forwards `IRQ` doorbell words. In v1 servers that
    poll (serial), a polling `NOTIFY` self-send also satisfies the seam.
 6. **Honest stubs**: where nomad has no counterpart (MSI-X, LQ, log),
@@ -98,7 +98,7 @@ Real adapters and the composition roots change.** Concretely:
   the acceptance tests — if your port breaks a host test, the port is
   wrong, not the test.
 - No new host-visible behavior: the dispatchers' tests pin the wire; the
-  port must not change any `abi/*` codec.
+  port must not change any `include/abi/*` codec.
 - The `boot` binaries only build for `x86_64-unknown-none`
   (`required-features`); host builds never compile them. Keep it that way.
 
